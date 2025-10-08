@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>لغز الأمن السيبراني</title>
+  <style>
+    /* ستايل هاكر أنيق */
+    :root{
+      --bg:#0b0f13;
+      --panel:#0f1720;
+      --accent:#00ff8a;
+      --muted:#98a0aa;
+      --glass: rgba(255,255,255,0.03);
+    }
+    *{box-sizing:border-box;font-family: "Tajawal", "Segoe UI", system-ui, sans-serif}
+    html,body{height:100%;margin:0;background:
+      radial-gradient(ellipse at 20% 20%, rgba(0,255,138,0.03), transparent 10%),
+      linear-gradient(180deg,#061017 0%,var(--bg) 100%);
+      color:#e6eef3;}
+    .wrap{
+      min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
+    }
+    .card{
+      width:100%;max-width:720px;background:linear-gradient(180deg,var(--panel), #091018);
+      border:1px solid rgba(0,255,138,0.06);box-shadow:0 8px 30px rgba(3,8,12,0.6);
+      padding:28px;border-radius:12px;
+    }
+    .header{display:flex;gap:12px;align-items:center;margin-bottom:18px}
+    .logo{
+      width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,#011f12,#003322);
+      display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent);font-family:monospace;
+      box-shadow:inset 0 -4px 12px rgba(0,0,0,0.6);
+    }
+    h1{margin:0;font-size:18px}
+    p.lead{margin:6px 0 18px;color:var(--muted);font-size:14px}
+    .terminal{
+      background:linear-gradient(180deg, rgba(0,0,0,0.35), rgba(255,255,255,0.01));
+      border-radius:8px;padding:18px;color:#bfeed2;border:1px solid rgba(0,255,138,0.05);
+      font-family: "Courier New", Courier, monospace;margin-bottom:14px;
+    }
+    .hint{font-size:15px;margin-bottom:12px}
+    .controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    input[type="text"]{
+      flex:1;min-width:180px;padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);
+      background:var(--glass);color:inherit;font-size:15px;
+    }
+    button{
+      background:transparent;border:1px solid rgba(0,255,138,0.12);padding:10px 14px;border-radius:8px;color:var(--accent);
+      cursor:pointer;font-weight:600;
+    }
+    button.primary{background:linear-gradient(90deg,#002b1a,#004f2d);border:1px solid rgba(0,255,138,0.18)}
+    .msg{margin-top:14px;padding:12px;border-radius:8px;font-weight:600;display:none}
+    .msg.ok{background:rgba(0,255,138,0.06);border:1px solid rgba(0,255,138,0.12);color:var(--accent)}
+    .msg.bad{background:rgba(255,80,80,0.04);border:1px solid rgba(255,80,80,0.08);color:#ff8b8b}
+    .reveal{margin-top:12px;font-size:13px;color:var(--muted)}
+    .small{font-size:12px;color:var(--muted)}
+    footer{margin-top:18px;text-align:left;color:var(--muted);font-size:12px}
+    @media (max-width:520px){.controls{flex-direction:column;align-items:stretch}button{width:100%}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" role="main" aria-labelledby="title">
+      <div class="header">
+        <div class="logo">CY</div>
+        <div>
+          <h1 id="title">لغز أمني — فك السر</h1>
+          <p class="lead">امسح الـ QR أو افتح الصفحة وجرّب تحل اللغز. جاهز؟ 😏🔐</p>
+        </div>
+      </div>
+
+      <div class="terminal" aria-live="polite">
+        <div class="hint">
+          هاكر ترك تلميح: <br>
+          <strong>الكلمة تتكوّن من 8 أحرف، تدل على الأمان، تبدأ بحرف <code>S</code> وتنتهي بـ <code>y</code>.</strong>
+        </div>
+
+        <div class="controls">
+          <input id="answer" type="text" placeholder="اكتب إجابتك هنا (بالإنجليزي)" aria-label="حقل الإجابة">
+          <button id="checkBtn" class="primary">فحص الإجابة</button>
+          <button id="revealBtn" title="كشف الإجابة">كشف الإجابة</button>
+        </div>
+
+        <div id="message" class="msg" role="status" aria-atomic="true"></div>
+
+        <div id="revealArea" class="reveal small" style="display:none">
+          الجواب: <strong id="theAnswer">Security</strong> 🎉 — مبروك! واضح إن عندك عقل سيبراني 😉
+        </div>
+        <footer>تلميح صغير: اكتب الإجابة بالانجليزي بدون مسافات.</footer>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      const correct = "security";
+      const input = document.getElementById('answer');
+      const check = document.getElementById('checkBtn');
+      const revealBtn = document.getElementById('revealBtn');
+      const msg = document.getElementById('message');
+      const revealArea = document.getElementById('revealArea');
+
+      function showMessage(text, ok){
+        msg.style.display = 'block';
+        msg.className = ok ? 'msg ok' : 'msg bad';
+        msg.textContent = text;
+      }
+
+      check.addEventListener('click', ()=> {
+        const val = input.value.trim().toLowerCase();
+        if(!val){
+          showMessage('اكتب إجابتك أولاً 😉', false);
+          return;
+        }
+        if(val === correct){
+          showMessage('مبروك! إجابتك صحيحة 🎉 — أنت ذكي في الأمن السيبراني!', true);
+          // عرض منطقة الكشف لو حاب يعرفون مصدر الجواب
+          revealArea.style.display = 'block';
+        } else {
+          showMessage('للأسف مو صحّ، جرّب مرة ثانية 😅', false);
+        }
+      });
+
+      // كشف الإجابة (عرض بعد تأكيد بسيط)
+      revealBtn.addEventListener('click', ()=> {
+        const ok = confirm('تبين أفضح السر وتعرض الجواب؟ (سيظهر الجواب مباشرة)');
+        if(ok){
+          revealArea.style.display = 'block';
+          showMessage('الجواب انكشف — Security. مبروك لو حسبتها بنفسك! 🎉', true);
+        } else {
+          showMessage('تمام، خلّك تحاول بنفسك! 💪', false);
+        }
+      });
+
+      // Enter key يعمل نفس وظيفة الفحص
+      input.addEventListener('keydown', (e)=> {
+        if(e.key === 'Enter'){ check.click(); }
+      });
+    })();
+  </script>
+</body>
+</html>
